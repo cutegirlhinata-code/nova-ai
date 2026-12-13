@@ -141,46 +141,66 @@ function speak(text){
  window.speechSynthesis.speak(speech);
 }
 
-function reply(text){
- addMessage(text,"bot");
- speak(text);
-}
 
 function processCommand(raw){
  const q=raw.toLowerCase().trim();
- let answer="I am still learning. Aap mujhse time, date, hello ya help ke baare mein pooch sakte hain.";
+ let answer="Sorry, main abhi ye command nahi samajh paya. Please doosre tarike se boliye.";
 
- if(q.includes("hello")||q.includes("hi")||q.includes("namaste")||q.includes("नमस्ते")){
-  answer="Hello! Namaste! Main NOVA hoon. Aap kaise hain?";
+ // Greetings
+ if(/hello|hi there|hey nova|namaste|नमस्ते|नमस्कार|kaise ho/.test(q)){
+  answer="Hello! Namaste! Main NOVA hoon. Bataiye, main aapki kya help kar sakta hoon?";
  }
- else if(q.includes("time")||q.includes("समय")||q.includes("kitne baje")){
-  answer="The time is "+new Date().toLocaleTimeString(language.value)+".";
+
+ // Time
+ else if(/time|टाइम|समय|waqt|वक्त|kitne baje|कितने बजे|बज रहे|baj rahe/.test(q)){
+  answer="Abhi time hai "+new Date().toLocaleTimeString(language.value)+".";
  }
- else if(q.includes("date")||q.includes("तारीख")||q.includes("tarikh")){
-  answer="Today's date is "+new Date().toLocaleDateString(language.value,{day:"numeric",month:"long",year:"numeric"})+".";
+
+ // Date
+ else if(/date|तारीख|tarikh|आज कौन सा दिन|aaj kya din|आज की तारीख|today|दिनांक/.test(q)){
+  answer="Aaj ki date hai "+new Date().toLocaleDateString(language.value,{day:"numeric",month:"long",year:"numeric"})+".";
  }
- else if(q.includes("your name")||q.includes("tumhara naam")||q.includes("naam kya")){
-  answer="My name is NOVA. Main aapka personal assistant hoon.";
+
+ // User's name
+ else if(/mera naam|मेरा नाम|my name|who am i|मैं कौन हूं|main kaun hoon/.test(q)){
+  answer="Aapka naam Harit hai!";
  }
- else if(q.includes("how are you")||q.includes("kaise ho")){
-  answer="I am working perfectly! Main aapki help ke liye ready hoon.";
+
+ // NOVA's name
+ else if(/tumhara naam|तुम्हारा नाम|your name|who are you|तुम कौन हो/.test(q)){
+  answer="Mera naam NOVA hai. Main aapka personal assistant hoon.";
  }
- else if(q.includes("help")||q.includes("madad")){
-  answer="You can ask me the time, date, or say hello. Aap Hindi ya English mein baat kar sakte hain.";
+
+ // How are you
+ else if(/how are you|kaise ho|कैसे हो|कैसी हो|sab theek|सब ठीक/.test(q)){
+  answer="Main bilkul theek hoon! Aap kaise hain?";
  }
- else if(q.includes("youtube")){
-  answer="Opening YouTube.";
+
+ // Help
+ else if(/help|madad|मदद|सहायता|क्या कर सकते/.test(q)){
+  answer="Main time, date, greetings aur basic commands mein help kar sakta hoon. Aap Hindi ya English mein pooch sakte hain.";
+ }
+
+ // YouTube
+ else if(/youtube|यूट्यूब/.test(q)){
+  answer="YouTube khol raha hoon.";
   window.open("https://www.youtube.com","_blank");
  }
- else if(q.includes("google")){
-  answer="Opening Google.";
+
+ // Google
+ else if(/google|गूगल/.test(q)){
+  answer="Google khol raha hoon.";
   window.open("https://www.google.com","_blank");
  }
- else if(q.includes("thank")){
+
+ // Thanks
+ else if(/thank|धन्यवाद|शुक्रिया|shukriya/.test(q)){
   answer="You're welcome! Aapka swagat hai!";
  }
+
  reply(answer);
 }
+
 
 function sendMessage(){
  const text=messageInput.value.trim();
