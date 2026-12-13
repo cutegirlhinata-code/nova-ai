@@ -1,1 +1,251 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA AI Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d18;color:#fff;
+ font-family:Arial,sans-serif;min-height:100vh;
+ padding:20px;
+}
+.app{max-width:520px;margin:auto}
+header{text-align:center;padding:22px 0}
+.logo{
+ width:90px;height:90px;border-radius:50%;
+ margin:auto;display:grid;place-items:center;
+ background:linear-gradient(135deg,#00d9ff,#6754ff);
+ box-shadow:0 0 35px #246cff88;
+ font-size:35px;font-weight:bold;
+}
+h1{letter-spacing:5px;margin-bottom:5px}
+.sub{color:#9aa9c5;font-size:13px}
+.card{
+ background:#111b2d;border:1px solid #263650;
+ border-radius:17px;padding:18px;margin:15px 0;
+}
+.status{color:#52e5c2;font-size:13px}
+#chat{
+ height:260px;overflow-y:auto;
+ display:flex;flex-direction:column;gap:12px;
+}
+.msg{
+ padding:12px 14px;border-radius:13px;
+ max-width:90%;line-height:1.5;font-size:14px;
+ white-space:pre-wrap;
+}
+.bot{background:#1d2d49;align-self:flex-start}
+.user{background:#2849a0;align-self:flex-end}
+.controls{display:flex;gap:8px;margin-top:12px}
+input,select{
+ background:#0a1323;color:white;
+ border:1px solid #344766;border-radius:10px;
+ padding:13px;font-size:15px;min-width:0;
+}
+input{flex:1;width:100%}
+button{
+ background:#2458d5;color:white;border:0;
+ border-radius:11px;padding:13px 16px;
+ font-size:14px;font-weight:bold;cursor:pointer;
+}
+button:active{transform:scale(.97)}
+.secondary{background:#24344e}
+.wide{width:100%;margin-top:10px}
+.voice{background:linear-gradient(100deg,#315fe5,#7049e9)}
+.small{font-size:12px;color:#9aa9c5;line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid button{background:#1d304e}
+footer{text-align:center;color:#687995;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="logo">N</div>
+ <h1>NOVA AI</h1>
+ <div class="sub">YOUR PERSONAL VOICE ASSISTANT</div>
+ <p class="status" id="status">● NOVA is ready</p>
+</header>
+
+<div class="card">
+ <b>Conversation</b>
+ <div id="chat">
+  <div class="msg bot">Hello! Namaste! 🙏
+Main NOVA hoon. Aap Hindi ya English mein baat kar sakte hain.
+
+Hello! I'm NOVA. How can I help you?</div>
+ </div>
+ <div class="controls">
+  <input id="message" placeholder="Type here... / Yahan likhein">
+  <button onclick="sendMessage()">Send</button>
+ </div>
+</div>
+
+<div class="card">
+ <b>Voice Assistant</b>
+ <p class="small">Choose your speaking language:</p>
+ <select id="language" class="wide">
+  <option value="hi-IN">Hindi</option>
+  <option value="en-IN">English (India)</option>
+ </select>
+ <button class="voice wide" onclick="startListening()">🎙 Start Listening</button>
+ <button class="secondary wide" onclick="stopListening()">■ Stop Listening</button>
+ <button class="secondary wide" onclick="speak('Namaste! Main NOVA hoon. Hello! I am NOVA.')">🔊 Test Voice</button>
+</div>
+
+<div class="card">
+ <b>Quick Commands</b>
+ <div class="grid" style="margin-top:14px">
+  <button onclick="quick('What is the time?')">🕒 Time</button>
+  <button onclick="quick('What is the date?')">📅 Date</button>
+  <button onclick="quick('Hello NOVA')">👋 Hello</button>
+  <button onclick="quick('Help me')">❓ Help</button>
+ </div>
+</div>
+
+<div class="card">
+ <b>Page Touch Monitor</b>
+ <p class="small" id="touchInfo">Waiting for touch activity...</p>
+ <p class="small">NOVA can detect touches on this webpage only. It cannot monitor other apps or the Android home screen.</p>
+</div>
+
+<footer>NOVA AI • Version 1.0 • Built for Android</footer>
+</div>
+
+<script>
+const chat=document.getElementById("chat");
+const statusText=document.getElementById("status");
+const messageInput=document.getElementById("message");
+const language=document.getElementById("language");
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function speak(text){
+ if(!("speechSynthesis" in window)){
+  statusText.textContent="Speech output not supported";
+  return;
+ }
+ window.speechSynthesis.cancel();
+ const speech=new SpeechSynthesisUtterance(text);
+ speech.lang=language.value;
+ speech.rate=0.95;
+ window.speechSynthesis.speak(speech);
+}
+
+function reply(text){
+ addMessage(text,"bot");
+ speak(text);
+}
+
+function processCommand(raw){
+ const q=raw.toLowerCase().trim();
+ let answer="I am still learning. Aap mujhse time, date, hello ya help ke baare mein pooch sakte hain.";
+
+ if(q.includes("hello")||q.includes("hi")||q.includes("namaste")||q.includes("नमस्ते")){
+  answer="Hello! Namaste! Main NOVA hoon. Aap kaise hain?";
+ }
+ else if(q.includes("time")||q.includes("समय")||q.includes("kitne baje")){
+  answer="The time is "+new Date().toLocaleTimeString(language.value)+".";
+ }
+ else if(q.includes("date")||q.includes("तारीख")||q.includes("tarikh")){
+  answer="Today's date is "+new Date().toLocaleDateString(language.value,{day:"numeric",month:"long",year:"numeric"})+".";
+ }
+ else if(q.includes("your name")||q.includes("tumhara naam")||q.includes("naam kya")){
+  answer="My name is NOVA. Main aapka personal assistant hoon.";
+ }
+ else if(q.includes("how are you")||q.includes("kaise ho")){
+  answer="I am working perfectly! Main aapki help ke liye ready hoon.";
+ }
+ else if(q.includes("help")||q.includes("madad")){
+  answer="You can ask me the time, date, or say hello. Aap Hindi ya English mein baat kar sakte hain.";
+ }
+ else if(q.includes("youtube")){
+  answer="Opening YouTube.";
+  window.open("https://www.youtube.com","_blank");
+ }
+ else if(q.includes("google")){
+  answer="Opening Google.";
+  window.open("https://www.google.com","_blank");
+ }
+ else if(q.includes("thank")){
+  answer="You're welcome! Aapka swagat hai!";
+ }
+ reply(answer);
+}
+
+function sendMessage(){
+ const text=messageInput.value.trim();
+ if(!text)return;
+ addMessage(text,"user");
+ messageInput.value="";
+ processCommand(text);
+}
+
+messageInput.addEventListener("keydown",function(e){
+ if(e.key==="Enter")sendMessage();
+});
+
+function quick(text){
+ addMessage(text,"user");
+ processCommand(text);
+}
+
+let recognition=null;
+
+function startListening(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  statusText.textContent="Speech recognition not supported. Try Chrome.";
+  return;
+ }
+ if(recognition)recognition.stop();
+ recognition=new SpeechRecognition();
+ recognition.lang=language.value;
+ recognition.continuous=false;
+ recognition.interimResults=false;
+
+ recognition.onstart=()=>{
+  statusText.textContent="● Listening... Speak now";
+ };
+ recognition.onresult=(event)=>{
+  const text=event.results[0][0].transcript;
+  addMessage(text,"user");
+  processCommand(text);
+ };
+ recognition.onerror=(event)=>{
+  statusText.textContent="Voice error: "+event.error;
+ };
+ recognition.onend=()=>{
+  statusText.textContent="● NOVA is ready";
+ };
+ recognition.start();
+}
+
+function stopListening(){
+ if(recognition)recognition.stop();
+ window.speechSynthesis.cancel();
+ statusText.textContent="● Listening stopped";
+}
+
+let touchCount=0;
+document.addEventListener("touchstart",function(e){
+ touchCount++;
+ const t=e.touches[0];
+ document.getElementById("touchInfo").textContent=
+ "Touches detected: "+touchCount+
+ " | Screen position: X "+Math.round(t.clientX)+
+ ", Y "+Math.round(t.clientY);
+},{passive:true});
+</script>
+</body>
+</html>
+
